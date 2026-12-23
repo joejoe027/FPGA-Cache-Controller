@@ -1,6 +1,6 @@
 # FPGA Cache Controller in VHDL
 
-A direct-mapped, write-back cache controller for a Xilinx Spartan-3E (XC3S500E), verified on hardware with ChipScope Pro. Built as Project 1 of COE758 Digital Systems Engineering at Toronto Metropolitan University.
+A direct-mapped, write-back cache controller for a Xilinx Spartan-3E (XC3S500E), verified on hardware with ChipScope Pro.
 
 <p align="center">
   <img src="docs/images/system.png" alt="System block diagram">
