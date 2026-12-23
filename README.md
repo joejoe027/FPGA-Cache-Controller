@@ -186,5 +186,5 @@ docs/
 
 ## Limitations and next steps
 
-- **SDRAM size:** the SDRAM memory array, which represents the larger main memory, is supposed to be 2^16 (65,536 words) but is cut to 2^15 (32,768 words) for hardware memory constraints.
+- **SDRAM size:** the SDRAM was supposed to hold 2^16 words, but I reduced it to 2^15 because of hardware memory limits.
 - **Block transfer time:** transferring a 32-word block should theoretically take 32 clock cycles, but this design takes 2 cycles per word. One cycle reads and prepares the data from one memory, and the other writes it into the destination using `SRAM_WEN` or `SDRAM_MSTRB`. A potential improvement is to prepare the data on the rising edge and write it on the falling edge, which could halve the transfer time if the memory interfaces support it.
