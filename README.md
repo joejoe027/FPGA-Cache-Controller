@@ -33,17 +33,26 @@ Cycles are counted from the CPU trigger until the controller is ready again. Tim
 
 A block transfer takes 64 cycles (32 bytes at 2 cycles each), so it dominates the miss cost.
 
+### Faster miss handling
+
+After loading a block, the FSM goes **straight to the read or write hit state**. It reuses the request it already has, so the CPU address is not evaluated again and hit determination is not repeated. This saves 4 cycles on every miss compared with running the request again from the start:
+
+<div align="center">
+
+| Miss type | Running the request again | This design |
+|---|:---:|:---:|
+| Clean block | 74 cycles | **70 cycles** |
+| Dirty block | 138 cycles | **134 cycles** |
+
+</div>
+
 ## How it works
 
 The address is split into three fields:
 
-<div align="center">
-
 | Bits | 15–8 | 7–5 | 4–0 |
 |---|---|---|---|
 | Field | Tag | Index | Offset |
-
-</div>
 
 <p align="center">
   <img src="docs/images/fsm.png" alt="Finite state machine">
