@@ -167,12 +167,13 @@ hdl/
   SDRAM.vhd              Main memory model (on-chip block RAM)
   CPU_gen.vhd            Test request generator
   TopLevelEntity.vhd     Top level with ChipScope cores
-  TopLevelEntity_tb.vhd  Testbench (see note below)
+  TopLevelEntity_tb.vhd  Testbench (see Testbench section)
   CacheController.ucf    Pin constraints
   CacheController.xise   ISE project
   ipcore_dir/            ChipScope core definitions
 docs/
   report.pdf             Full project report
+sim/                     Self-checking testbench (GHDL)
 ```
 
 ## Running it
@@ -182,7 +183,15 @@ docs/
 3. Synthesize, implement and program a Spartan-3E Starter Kit.
 4. In ChipScope, use the VIO console to assert reset, then toggle trigger once per request.
 
-**Simulation note:** `TopLevelEntity.vhd` takes reset and trigger from the ChipScope VIO core, not from its `rst` and `trig` ports. To use the testbench, connect those ports to `CPU_gen` and `CacheController` and bypass the ChipScope cores.
+## Testbench
+
+`sim/cache_tb.vhd` is a self-checking testbench for the 8 instruction test sequence. It checks the cycle counts, state paths, data returned on reads and blocks written back to memory. It runs in [GHDL](https://github.com/ghdl/ghdl), with no board or ISE needed:
+
+```
+sh sim/run.sh
+```
+
+It connects the design modules directly, without the ChipScope cores. The older `hdl/TopLevelEntity_tb.vhd` does not drive the design, because `TopLevelEntity.vhd` takes reset and trigger from ChipScope.
 
 ## Limitations and next steps
 
