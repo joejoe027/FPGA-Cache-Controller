@@ -2,7 +2,9 @@
 
 A direct-mapped, write-back cache controller for a Xilinx Spartan-3E (XC3S500E), verified on hardware with ChipScope Pro. Built as Project 1 of COE758 Digital Systems Engineering at Toronto Metropolitan University.
 
-![System block diagram](docs/images/system.png)
+<p align="center">
+  <img src="docs/images/system.png" alt="System block diagram">
+</p>
 
 ## Highlights
 
@@ -16,11 +18,18 @@ A direct-mapped, write-back cache controller for a Xilinx Spartan-3E (XC3S500E),
 
 Cycles are counted from the CPU trigger until the controller is ready again. Times assume the board's 50 MHz clock (20 ns per cycle).
 
-| Transaction | Cycles | Time |
-|---|---:|---:|
+<div align="center">
+
+| Parameter | Cycles | Time |
+|---|:---:|:---:|
+| Hit/miss determination | 4 | 80 ns |
+| Data access | 2 | 40 ns |
+| Block replacement | 64 | 1.28 µs |
 | Read or write hit | 6 | 120 ns |
 | Miss, clean block | 70 | 1.40 µs |
 | Miss, dirty block | 134 | 2.68 µs |
+
+</div>
 
 A block transfer takes 64 cycles (32 bytes at 2 cycles each), so it dominates the miss cost.
 
@@ -28,11 +37,19 @@ A block transfer takes 64 cycles (32 bytes at 2 cycles each), so it dominates th
 
 The address is split into three fields:
 
+<div align="center">
+
 | Bits | 15–8 | 7–5 | 4–0 |
 |---|---|---|---|
 | Field | Tag | Index | Offset |
 
-![Finite state machine](docs/images/fsm.png)
+</div>
+
+<p align="center">
+  <img src="docs/images/fsm.png" alt="Finite state machine">
+</p>
+
+<div align="center">
 
 | State | Purpose | Next |
 |---|---|---|
@@ -43,6 +60,8 @@ The address is split into three fields:
 | S4 / S5 | Write / read miss, clean: load block from main memory | S2 / S3 |
 | S6 / S7 | Write / read miss, dirty: write old block back | S4 / S5 |
 
+</div>
+
 ## Hardware captures by state
 
 ChipScope captures from the board. Except for the idle capture, a coloured band under each waveform marks the states.
@@ -51,53 +70,71 @@ ChipScope captures from the board. Except for the idle capture, a coloured band 
 
 The controller waits with `CPU_RDY` high.
 
-![S0: Idle](docs/images/state_s0.png)
+<p align="center">
+  <img src="docs/images/state_s0.png" alt="S0: Idle">
+</p>
 
 ### S1: Evaluate
 
 One cycle to check the tag, valid and dirty bits, shown here before a read hit.
 
-![S1: Evaluate](docs/images/state_s1.png)
+<p align="center">
+  <img src="docs/images/state_s1.png" alt="S1: Evaluate">
+</p>
 
 ### S2: Write hit
 
 Instruction 2 writes `BB` into the cached block.
 
-![S2: Write hit](docs/images/state_s2.png)
+<p align="center">
+  <img src="docs/images/state_s2.png" alt="S2: Write hit">
+</p>
 
 ### S3: Read hit
 
 Instruction 3 returns `AA` from the cache.
 
-![S3: Read hit](docs/images/state_s3.png)
+<p align="center">
+  <img src="docs/images/state_s3.png" alt="S3: Read hit">
+</p>
 
 ### S4: Write miss, clean
 
 Instruction 1, partway through loading the block from main memory.
 
-![S4: Write miss, clean](docs/images/state_s4.png)
+<p align="center">
+  <img src="docs/images/state_s4.png" alt="S4: Write miss, clean">
+</p>
 
 ### S5: Read miss, clean
 
 Instruction 5 starts loading the block at `0x3340`.
 
-![S5: Read miss, clean](docs/images/state_s5.png)
+<p align="center">
+  <img src="docs/images/state_s5.png" alt="S5: Read miss, clean">
+</p>
 
 ### S6: Write miss, dirty
 
 Instruction 7 starts writing the old block back to main memory.
 
-![S6: Write miss, dirty](docs/images/state_s6.png)
+<p align="center">
+  <img src="docs/images/state_s6.png" alt="S6: Write miss, dirty">
+</p>
 
 ### S7: Read miss, dirty
 
 Instruction 8 starts writing the old block back to main memory.
 
-![S7: Read miss, dirty](docs/images/state_s7.png)
+<p align="center">
+  <img src="docs/images/state_s7.png" alt="S7: Read miss, dirty">
+</p>
 
 ## Test sequence
 
 A hardware pattern generator (`CPU_gen.vhd`) issues eight requests:
+
+<div align="center">
 
 | # | Operation | Address | Result |
 |---|---|---|---|
@@ -109,6 +146,8 @@ A hardware pattern generator (`CPU_gen.vhd`) issues eight requests:
 | 6 | Read | `0x4444` | Miss, clean |
 | 7 | Write `CC` | `0x5504` | Miss, dirty |
 | 8 | Read | `0x6606` | Miss, dirty |
+
+</div>
 
 ## Repository layout
 
@@ -139,5 +178,4 @@ docs/
 ## Limitations and next steps
 
 - "SDRAM" is modelled with on-chip block RAM, not the board's external memory. It holds 32 KB, so address bit 15 is ignored.
-- Block transfers use 2 cycles per byte. Overlapping the next read with the current write would approach 1 cycle per byte.
-- The constraints file has no clock period constraint.
+- **Block transfer time:** transferring a 32-word block should theoretically take 32 clock cycles, but this design takes 2 cycles per word. One cycle reads and prepares the data from one memory, and the other writes it into the destination using `SRAM_WEN` or `SDRAM_MSTRB`. A potential improvement is to prepare the data on the rising edge and write it on the falling edge, which could halve the transfer time if the memory interfaces support it.
