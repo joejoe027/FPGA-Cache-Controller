@@ -1,0 +1,2 @@
+# Clock Signal
+net "clk" loc = "C9";
